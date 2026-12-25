@@ -53,7 +53,7 @@ call)
 		sleep 20
 		/usr/bin/bluetoothd >/dev/null 2>&1 &
 		sleep 3
-		nohup sh -c "musegadget pair; /etc/init.d/musegadget enable; /etc/init.d/musegadget start" >/tmp/musegadget-pair.log 2>&1 &
+		nohup sh -c "musegadget pair; bluetoothctl power off; killall bluetoothd btattach 2>/dev/null; /etc/init.d/musegadget enable; /etc/init.d/musegadget start" >/tmp/musegadget-pair.log 2>&1 &
 		json_init; json_add_boolean ok 1; json_dump
 		;;
 	unpair)
