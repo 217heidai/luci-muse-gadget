@@ -21,7 +21,8 @@ call)
 		json_init
 		[ -s /etc/musegadget/pairing.json ] && json_add_boolean paired 1 || json_add_boolean paired 0
 		pgrep -f "musegadget run" >/dev/null && json_add_boolean running 1 || json_add_boolean running 0
-		ble_name=$(sed -n 's/.*"ble_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' /etc/musegadget/identity.json 2>/dev/null)
+		mac=$(sed -n 's/.*"mac"[[:space:]]*:[[:space:]]*"\([0-9a-fA-F:]*\)".*/\1/p' /etc/musegadget/identity.json 2>/dev/null)
+		ble_name="MuseGadget$(echo "$mac" | awk -F: '{print toupper($4$5$6)}')"
 		json_add_string ble_name "$ble_name"
 		json_dump
 		;;
