@@ -20,8 +20,9 @@ call)
 	status)
 		json_init
 		[ -s /etc/musegadget/pairing.json ] && json_add_boolean paired 1 || json_add_boolean paired 0
-		pidof python3 >/dev/null && pgrep -f musegadget >/dev/null && json_add_boolean running 1 || json_add_boolean running 0
-		json_add_string ble_name "MuseGadget2A12D6"
+		pgrep -f "musegadget run" >/dev/null && json_add_boolean running 1 || json_add_boolean running 0
+		ble_name=$(sed -n 's/.*"ble_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' /etc/musegadget/identity.json 2>/dev/null)
+		json_add_string ble_name "$ble_name"
 		json_dump
 		;;
 	log)
@@ -42,18 +43,35 @@ call)
 		read input
 		json_load "$input"
 		json_get_var token token
-		mkdir -p /etc/musegadget
-		printf %s "$token" > /etc/musegadget/sdk_token
-		chmod 600 /etc/musegadget/sdk_token
-		json_init; json_add_boolean ok 1; json_dump
+		case "$token" in
+		mgst_???????????????????????????????????????????)
+			mkdir -p /etc/musegadget
+			printf %s "$token" > /etc/musegadget/sdk_token
+			chmod 600 /etc/musegadget/sdk_token
+			json_init; json_add_boolean ok 1; json_dump
+			;;
+		*)
+			json_init; json_add_boolean ok 0; json_add_string error "token must be 48 chars starting mgst_"; json_dump
+			;;
+		esac
 		;;
 	pair)
-		/etc/init.d/musegadget stop >/dev/null 2>&1
-		/opt/changxing60/bin/bluetooth-start >/tmp/musegadget-bt.log 2>&1 &
-		sleep 20
-		/usr/bin/bluetoothd >/dev/null 2>&1 &
-		sleep 3
-		nohup sh -c "musegadget pair; bluetoothctl power off; killall bluetoothd btattach 2>/dev/null; /etc/init.d/musegadget enable; /etc/init.d/musegadget start" >/tmp/musegadget-pair.log 2>&1 &
+		if pgrep -f "musegadget pair" >/dev/null; then
+			json_init; json_add_boolean ok 1; json_add_string note "pairing already running"; json_dump
+			exit 0
+		fi
+		nohup sh -c '
+			/etc/init.d/musegadget stop >/dev/null 2>&1
+			[ -x /opt/changxing60/bin/bluetooth-start ] && /opt/changxing60/bin/bluetooth-start >/tmp/musegadget-bt.log 2>&1 &
+			sleep 20
+			pidof bluetoothd >/dev/null || /usr/bin/bluetoothd >/dev/null 2>&1 &
+			sleep 3
+			musegadget pair
+			bluetoothctl power off
+			killall bluetoothd btattach 2>/dev/null
+			/etc/init.d/musegadget enable
+			/etc/init.d/musegadget start
+		' >/tmp/musegadget-pair.log 2>&1 &
 		json_init; json_add_boolean ok 1; json_dump
 		;;
 	unpair)
