@@ -2,6 +2,6 @@
 	"luci-app-musegadget": {
 		"description": "Grant access to Muse Gadget",
 		"read": { "ubus": { "musegadget": [ "status", "log" ] } },
-		"write": { "ubus": { "musegadget": [ "service" ] } }
+		"write": { "ubus": { "musegadget": [ "service", "set_token", "pair", "unpair" ] } }
 	}
 }

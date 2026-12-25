@@ -8,6 +8,11 @@ list)
 	json_add_object service
 	json_add_string action ""
 	json_close_object
+	json_add_object set_token
+	json_add_string token ""
+	json_close_object
+	json_add_object pair; json_close_object
+	json_add_object unpair; json_close_object
 	json_dump
 	;;
 call)
@@ -31,6 +36,29 @@ call)
 		case "$action" in
 		start|stop|restart|enable|disable) /etc/init.d/musegadget "$action" >/dev/null 2>&1 ;;
 		esac
+		json_init; json_add_boolean ok 1; json_dump
+		;;
+	set_token)
+		read input
+		json_load "$input"
+		json_get_var token token
+		mkdir -p /etc/musegadget
+		printf %s "$token" > /etc/musegadget/sdk_token
+		chmod 600 /etc/musegadget/sdk_token
+		json_init; json_add_boolean ok 1; json_dump
+		;;
+	pair)
+		/etc/init.d/musegadget stop >/dev/null 2>&1
+		/opt/changxing60/bin/bluetooth-start >/tmp/musegadget-bt.log 2>&1 &
+		sleep 20
+		/usr/bin/bluetoothd >/dev/null 2>&1 &
+		sleep 3
+		nohup musegadget pair >/tmp/musegadget-pair.log 2>&1 &
+		json_init; json_add_boolean ok 1; json_dump
+		;;
+	unpair)
+		/etc/init.d/musegadget stop >/dev/null 2>&1
+		rm -f /etc/musegadget/pairing.json
 		json_init; json_add_boolean ok 1; json_dump
 		;;
 	esac
