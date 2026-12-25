@@ -185,3 +185,17 @@ files/www/luci-static/resources/view/musegadget/main.js   LuCI 页面
 ## 许可
 
 本项目以 Apache License 2.0 发布，见 [LICENSE](LICENSE)。Muse Gadget SDK 是 Meta 的项目，同样采用 Apache-2.0，并另有 Gadget SDK Terms 约束 SDK token 的使用。
+
+## 本 fork 的改动（217heidai，2026-12-25）
+
+为畅行60（ZTE 7552N，UMS9620，ImmortalWrt 25.12.2，厂商内核 5.4.254）适配，目标是**最新 Muse Gadget SDK + 设备自有蓝牙配对**，不走外部机器导入配对包：
+
+- **最新 SDK**：meta/muse-gadget-sdk main `cfb626a`，构建时下载钉版 tarball，websockets 15.0.1 wheel 同样钉版校验。
+- **ble_server.py 移植到 dbus-fast**（`files/usr/lib/musegadget/musegadget/ble_server.py`）：ImmortalWrt feed 没有 python3-dbus / python3-gi，只有 python3-dbus-fast 2.21.1。接口与 GATT 布局与上游一致，asyncio 替代 GLib。
+- **raw HCI extended 广播**：BlueZ RegisterAdvertisement 在 5.4 厂商内核 + Marlin3 控制器上注册成功但不发空中，legacy HCI 广播命令被拒（status 12）。改用 raw HCI socket 直接发 extended advertising 命令（0x2036–0x2039，legacy PDU）：adv = flags + 128-bit 服务 UUID（小端 `0c245fcf…`）+ 厂商数据，scan rsp = 完整名字 `MuseGadget-XXXXXX`。GATT 仍走 BlueZ。
+- **strip-emsign.py**：SDK 拒绝信任被攻陷 emSign 根的系统信任库（退出码 78），构建时删掉 CA 包里的 emSign 根。
+- **LuCI 页面重写**：状态（运行/配对/ble_name 从 identity MAC 推导）、启停/自启、SDK token 保存（48 字符校验）、开始配对（自动起蓝牙、广播、配对完关蓝牙并启动服务）、解除配对、日志。配对单例保护，重复点击不重复起进程。
+- **最大权限**：服务以 root 运行，`musegadget run --run-as root`，不建 muse 账号、不降权，通用 `system.run`/`file.*` 全开。这是设备主人的明确选择，使用前请想清楚暴露面。
+- **蓝牙只用一次**：配对完自动 power off 并结束 bluetoothd/btattach，不设蓝牙自启；日常运行走网络。
+
+畅行60 固件不包含本项目副本：构建时下载本仓库钉版 commit 的 `files/` 覆盖进 rootfs（见 changxing60-ImmortalWrt 的 build-rootfs.sh，`LUCI_MUSE_REV`）。已真机验证：蓝牙配对、服务注册上线、LuCI 解绑→重绑全流程、配对后蓝牙关闭。
