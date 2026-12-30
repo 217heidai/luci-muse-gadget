@@ -68,12 +68,11 @@ jobs:
           ./scripts/feeds install -p musegadget luci-app-musegadget
           echo "CONFIG_PACKAGE_luci-app-musegadget=m" >> .config
           make defconfig
-          for sym in python3 python3-cryptography python3-dbus-fast bluez-daemon dbus bash ca-bundle liblucihttp liblucihttp-ucode rpcd cgi-io ucode curl libcurl; do
-            sed -i "s/^CONFIG_PACKAGE_$sym=.*/# CONFIG_PACKAGE_$sym is not set/" .config
-          done
+          ./scripts/feeds install python3 python3-cryptography python3-dbus-fast bluez-daemon dbus bash ca-bundle libncurses
       - name: Compile package
         working-directory: sdk
         run: |
+          make package/libncurses/compile V=s
           make package/luci-app-musegadget/compile V=s
           find bin -name "luci-app-musegadget*" -ls
       - uses: actions/upload-artifact@v4
