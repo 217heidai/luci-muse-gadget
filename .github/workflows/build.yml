@@ -82,8 +82,8 @@ jobs:
           export PKG_CONFIG_PATH=
           make package/ncurses/compile V=s
           make package/libffi/compile V=s
-          find staging_dir -name '*.pc' -exec grep -l '/usr/include' {} + || true
-          find staging_dir -name '*.pc' -exec sed -i 's|-I/usr/include ||g; s|-I/usr/include$||' {} +
+          find staging_dir -name 'libffi.pc' -exec cat {} + ; find staging_dir -name '*.pc' | head -20
+          find staging_dir -name '*.pc' -exec sed -i 's|^includedir=/usr/include|includedir=${prefix}/include|; s|-I/usr/include ||g' {} +
           make package/luci-app-musegadget/compile V=s
           find bin -name "luci-app-musegadget*" -ls
       - uses: actions/upload-artifact@v4
