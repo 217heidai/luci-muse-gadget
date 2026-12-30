@@ -82,6 +82,10 @@ jobs:
           export PKG_CONFIG_PATH=
           make package/ncurses/compile V=s
           make package/libffi/compile V=s
+          make package/libpcre2/compile V=s
+          make package/zlib/compile V=s
+          make package/libattr/compile V=s
+          make package/libiconv-full/compile V=s
           find staging_dir -name 'libffi.pc' -exec cat {} + ; find staging_dir -name '*.pc' | head -20
           for pc in staging_dir/target-*/usr/lib/pkgconfig/*.pc; do sed -i "s|^prefix=/usr$|prefix=$PWD/${pc%/lib/pkgconfig/*.pc}|" "$pc"; done
           make package/luci-app-musegadget/compile V=s
