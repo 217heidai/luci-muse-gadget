@@ -70,7 +70,7 @@ jobs:
           git -C /tmp/iw sparse-checkout set package/libs/ncurses
           mkdir -p package/libs
           cp -r /tmp/iw/package/libs/ncurses package/libs/ncurses
-          ./scripts/feeds install python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses
+          ./scripts/feeds install python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses libffi pcre2 attr libiconv-full
           for pkg in luci-app-musegadget python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses; do echo "CONFIG_PACKAGE_$pkg=m" >> .config; done
           for pkg in glib2 bluez-daemon dbus; do echo "# CONFIG_PACKAGE_$pkg is not set" >> .config; done
           make defconfig
