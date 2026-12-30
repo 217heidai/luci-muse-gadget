@@ -81,6 +81,9 @@ jobs:
           export PKG_CONFIG_LIBDIR=$(echo $PWD/staging_dir/target-*/usr/lib/pkgconfig)
           export PKG_CONFIG_PATH=
           make package/ncurses/compile V=s
+          make package/libffi/compile V=s
+          find staging_dir -name '*.pc' -exec grep -l '/usr/include' {} + || true
+          find staging_dir -name '*.pc' -exec sed -i 's|-I/usr/include ||g; s|-I/usr/include$||' {} +
           make package/luci-app-musegadget/compile V=s
           find bin -name "luci-app-musegadget*" -ls
       - uses: actions/upload-artifact@v4
