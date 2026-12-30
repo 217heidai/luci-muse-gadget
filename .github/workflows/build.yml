@@ -78,8 +78,6 @@ jobs:
       - name: Compile package
         working-directory: sdk
         run: |
-          export PKG_CONFIG_LIBDIR=$(echo $PWD/staging_dir/target-*/usr/lib/pkgconfig)
-          export PKG_CONFIG_PATH=
           export PKG_CONFIG_SYSROOT_DIR=$(echo $PWD/staging_dir/target-*)
           make package/ncurses/compile V=s
           make package/feeds/packages/glib2/compile V=s || true
