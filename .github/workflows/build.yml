@@ -83,7 +83,7 @@ jobs:
           make package/ncurses/compile V=s
           make package/libffi/compile V=s
           find staging_dir -name 'libffi.pc' -exec cat {} + ; find staging_dir -name '*.pc' | head -20
-          find staging_dir -name '*.pc' -exec sed -i 's|^includedir=/usr/include|includedir=${prefix}/include|; s|-I/usr/include ||g' {} +
+          for pc in staging_dir/target-*/usr/lib/pkgconfig/*.pc; do sed -i "s|^prefix=/usr$|prefix=$PWD/${pc%/lib/pkgconfig/*.pc}|" "$pc"; done
           make package/luci-app-musegadget/compile V=s
           find bin -name "luci-app-musegadget*" -ls
       - uses: actions/upload-artifact@v4
