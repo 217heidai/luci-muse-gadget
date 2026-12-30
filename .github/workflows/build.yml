@@ -1,0 +1,50 @@
+name: Build luci-app-musegadget
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["24.10.2", "25.12.2"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+      - name: Download ImmortalWrt SDK
+        run: |
+          series="${{ matrix.version }}"
+          series="${series%.*}"
+          url="https://downloads.immortalwrt.org/releases/${{ matrix.version }}/targets/x86/64/immortalwrt-sdk-${{ matrix.version }}-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst"
+          curl -fsL -o sdk.tar.zst "$url" || {
+            url="https://downloads.immortalwrt.org/releases/${series}-SNAPSHOT/targets/x86/64/immortalwrt-sdk-${series}-SNAPSHOT-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst"
+            curl -fsL -o sdk.tar.zst "$url"
+          }
+          tar --zstd -xf sdk.tar.zst
+          mv immortalwrt-sdk-* sdk
+      - name: Build package
+        run: |
+          cd sdk
+          echo "src-link musegadget $GITHUB_WORKSPACE" >> feeds.conf.default
+          ./scripts/feeds update -a
+          ./scripts/feeds install luci-app-musegadget
+          make defconfig
+          make package/luci-app-musegadget/compile V=s
+          find bin -name "luci-app-musegadget*" -ls
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-musegadget-${{ matrix.version }}
+          path: sdk/bin/**/luci-app-musegadget*
