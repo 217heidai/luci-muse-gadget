@@ -85,7 +85,7 @@ jobs:
           make package/feeds/packages/glib2/compile V=s || true
           find staging_dir -name 'libffi.pc' -exec cat {} + ; find staging_dir -name '*.pc' | head -20
           for pc in staging_dir/target-*/usr/lib/pkgconfig/*.pc; do sed -i "s|^prefix=/usr$|prefix=$PWD/${pc%/lib/pkgconfig/*.pc}|" "$pc"; done
-          make package/feeds/packages/glib2/clean V=s
+          grep -H '^prefix=' staging_dir/target-*/usr/lib/pkgconfig/*.pc; make package/feeds/packages/glib2/clean V=s
           make package/luci-app-musegadget/compile V=s
           find bin -name "luci-app-musegadget*" -ls
       - uses: actions/upload-artifact@v4
