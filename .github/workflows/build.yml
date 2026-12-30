@@ -71,7 +71,7 @@ jobs:
           mkdir -p package/libs
           cp -r /tmp/iw/package/libs/ncurses package/libs/ncurses
           ./scripts/feeds install python3 python3-cryptography python3-dbus-fast bluez-daemon dbus bash ca-bundle libncurses
-          echo "CONFIG_PACKAGE_luci-app-musegadget=m" >> .config
+          for pkg in luci-app-musegadget python3 python3-cryptography python3-dbus-fast bluez-daemon dbus bash ca-bundle libncurses glib2 libffi libpcre2 libiconv-full; do echo "CONFIG_PACKAGE_$pkg=m" >> .config; done
           make defconfig
       - name: Compile package
         working-directory: sdk
