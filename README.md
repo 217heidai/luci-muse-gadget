@@ -199,3 +199,17 @@ files/www/luci-static/resources/view/musegadget/main.js   LuCI 页面
 - **蓝牙只用一次**：配对完自动 power off 并结束 bluetoothd/btattach，不设蓝牙自启；日常运行走网络。
 
 畅行60 固件不包含本项目副本：构建时下载本仓库钉版 commit 的 `files/` 覆盖进 rootfs（见 changxing60-ImmortalWrt 的 build-rootfs.sh，`LUCI_MUSE_REV`）。已真机验证：蓝牙配对、服务注册上线、LuCI 解绑→重绑全流程、配对后蓝牙关闭。
+
+## 作为 OpenWrt 软件源引用编译
+
+本仓库可直接作为 feed 引用，包名 `luci-app-musegadget`：
+
+```sh
+echo "src-git musegadget https://github.com/217heidai/luci-muse-gadget.git" >> feeds.conf.default
+./scripts/feeds update musegadget
+./scripts/feeds install luci-app-musegadget
+# menuconfig: LuCI -> 3. Applications -> luci-app-musegadget
+make package/luci-app-musegadget/compile V=s
+```
+
+构建时自动下载钉版 Muse SDK 与 websockets 并校验 sha256，安装 LuCI 页面、rpcd 后端和 init 脚本；postinst 设置 BlueZ `ExchangeMTU=256` 并 strip emSign 根。依赖：python3、python3-cryptography、python3-dbus-fast、bluez-daemon、dbus、bash、ca-bundle。
