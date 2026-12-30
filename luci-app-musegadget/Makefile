@@ -16,7 +16,7 @@ define Package/luci-app-musegadget
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
   TITLE:=Muse Gadget (latest SDK, device Bluetooth pairing)
-  DEPENDS:=+python3 +python3-cryptography +python3-dbus-fast +bluez-daemon +dbus +bash +ca-bundle
+  DEPENDS:=+python3 +python3-cryptography +python3-dbus-fast +bash +ca-bundle
   PKGARCH:=all
 endef
 
