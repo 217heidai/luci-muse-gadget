@@ -16,7 +16,7 @@ define Package/luci-app-musegadget
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
   TITLE:=Muse Gadget (latest SDK, device Bluetooth pairing)
-  DEPENDS:=+python3 +python3-cryptography +python3-dbus-fast +bash +ca-bundle
+  DEPENDS:=+python3 +python3-cryptography +python3-dbus-fast +bash +ca-bundle +luci-base
   PKGARCH:=all
 endef
 
@@ -29,12 +29,12 @@ endef
 
 define Build/Prepare
 	mkdir -p $(PKG_BUILD_DIR)
-	curl -fsL -o $(PKG_BUILD_DIR)/muse-sdk.tar.gz \
+	curl -fsL --retry 3 -o $(PKG_BUILD_DIR)/muse-sdk.tar.gz \
 		https://github.com/meta/muse-gadget-sdk/archive/$(MUSE_SDK_REV).tar.gz
 	echo "$(MUSE_SDK_SHA256)  $(PKG_BUILD_DIR)/muse-sdk.tar.gz" | sha256sum -c -
 	tar -xzf $(PKG_BUILD_DIR)/muse-sdk.tar.gz -C $(PKG_BUILD_DIR) \
 		muse-gadget-sdk-$(MUSE_SDK_REV)/linux/src/musegadget
-	curl -fsL -o $(PKG_BUILD_DIR)/websockets.whl \
+	curl -fsL --retry 3 -o $(PKG_BUILD_DIR)/websockets.whl \
 		https://files.pythonhosted.org/packages/py3/w/websockets/websockets-15.0.1-py3-none-any.whl
 	echo "$(WEBSOCKETS_SHA256)  $(PKG_BUILD_DIR)/websockets.whl" | sha256sum -c -
 endef
@@ -59,7 +59,7 @@ endef
 define Package/luci-app-musegadget/postinst
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] || {
-	sed -i 's/^#ExchangeMTU = 517/ExchangeMTU = 256/' /etc/bluetooth/main.conf 2>/dev/null
+	sed -i 's/^#\?ExchangeMTU = .*/ExchangeMTU = 256/' /etc/bluetooth/main.conf 2>/dev/null
 	python3 /usr/lib/musegadget/strip-emsign.py /etc/ssl/certs/ca-certificates.crt 2>/dev/null
 	/etc/init.d/rpcd restart 2>/dev/null
 }
