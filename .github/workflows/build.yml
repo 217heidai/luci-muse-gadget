@@ -66,7 +66,7 @@ jobs:
           echo "CONFIG_PACKAGE_bash=m" >> .config
           echo "CONFIG_PACKAGE_ca-bundle=m" >> .config
           echo "CONFIG_PACKAGE_libncurses=m" >> .config
-          echo "# CONFIG_OPENSSL_ENGINE_BUILTIN_DEVCRYPTO is not set" >> .config
+          sed -i '/config OPENSSL_ENGINE_BUILTIN_DEVCRYPTO/,/select/{s/depends on OPENSSL_ENGINE_BUILTIN/depends on n/}' package/libs/openssl/Config.in
           make defconfig
 
       - name: Compile
