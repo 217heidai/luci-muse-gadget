@@ -45,7 +45,7 @@ jobs:
               curl -fLO $BASE/$ver/targets/${{ matrix.target }}/$sdk && break
             fi
           done
-          mkdir sdk && tar --zstd -xf immortalwrt-sdk-*.tar.zst -C sdk --strip-components=1
+          ls immortalwrt-sdk-*.tar.zst && mkdir sdk && tar --zstd -xf immortalwrt-sdk-*.tar.zst -C sdk --strip-components=1
 
       - name: Prepare
         working-directory: sdk
@@ -55,21 +55,22 @@ jobs:
           ./scripts/feeds update musegadget
           ./scripts/feeds install -p musegadget luci-app-musegadget
           git clone --depth 1 --filter=blob:none --sparse -b openwrt-${{ matrix.version }} https://github.com/immortalwrt/immortalwrt.git core
-          cd core && git sparse-checkout set package/libs/ncurses package/libs/openssl package/libs/zlib package/libs/bzip2 && cd ..
-          mkdir -p package/libs && cp -r core/package/libs/ncurses core/package/libs/openssl core/package/libs/zlib core/package/libs/bzip2 package/libs/
-          sed -i 's/^PKG_BUILD_DEPENDS:=bluez /PKG_BUILD_DEPENDS:=/' feeds/packages/lang/python/python3/Makefile
-          ./scripts/feeds install python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses
-          for p in luci-app-musegadget python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses; do
-            echo "CONFIG_PACKAGE_$p=m" >> .config
-          done
+          cd core && git sparse-checkout set package/libs/ncurses package/libs/openssl package/libs/zlib package/utils/bzip2 && cd ..
+          mkdir -p package/libs package/utils && cp -r core/package/libs/ncurses core/package/libs/openssl core/package/libs/zlib package/libs/ && cp -r core/package/utils/bzip2 package/utils/
+          sed -i 's/^PKG_BUILD_DEPENDS:=bluez /PKG_BUILD_DEPENDS:=/' feeds/packages/lang/python/python3/Makefile && grep -q '^PKG_BUILD_DEPENDS:=python3/host' feeds/packages/lang/python/python3/Makefile
+          ./scripts/feeds install python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses luci-base
+          echo "CONFIG_PACKAGE_luci-app-musegadget=m" >> .config
+          echo "CONFIG_PACKAGE_python3=m" >> .config
+          echo "CONFIG_PACKAGE_python3-cryptography=m" >> .config
+          echo "CONFIG_PACKAGE_python3-dbus-fast=m" >> .config
+          echo "CONFIG_PACKAGE_bash=m" >> .config
+          echo "CONFIG_PACKAGE_ca-bundle=m" >> .config
+          echo "CONFIG_PACKAGE_libncurses=m" >> .config
           make defconfig
 
       - name: Compile
         working-directory: sdk
         run: |
-          export PKG_CONFIG_SYSROOT_DIR=$(echo $PWD/staging_dir/target-*)
-          export PKG_CONFIG_LIBDIR=$PKG_CONFIG_SYSROOT_DIR/usr/lib/pkgconfig
-          export PKG_CONFIG_PATH=
           make package/libs/ncurses/compile V=s
           make package/luci-app-musegadget/compile V=s
           find bin -name "luci-app-musegadget*" -ls
