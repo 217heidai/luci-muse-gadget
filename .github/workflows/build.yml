@@ -69,7 +69,7 @@ jobs:
           export PKG_CONFIG_SYSROOT_DIR=$(echo $PWD/staging_dir/target-*)
           export PKG_CONFIG_LIBDIR=$PKG_CONFIG_SYSROOT_DIR/usr/lib/pkgconfig
           export PKG_CONFIG_PATH=
-          make package/ncurses/compile V=s
+          ls package/libs/ncurses/; make package/libs/ncurses/compile V=s
           make package/luci-app-musegadget/compile V=s
           find bin -name "luci-app-musegadget*" -ls
 
