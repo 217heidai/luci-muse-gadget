@@ -57,7 +57,8 @@ jobs:
           git clone --depth 1 --filter=blob:none --sparse -b openwrt-${{ matrix.version }} https://github.com/immortalwrt/immortalwrt.git core
           cd core && git sparse-checkout set package/libs/ncurses && cd ..
           mkdir -p package/libs && cp -r core/package/libs/ncurses package/libs/
-          ./scripts/feeds install python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses glib2
+          sed -i 's/^PKG_BUILD_DEPENDS:=bluez /PKG_BUILD_DEPENDS:=/' feeds/packages/lang/python/python3/Makefile
+          ./scripts/feeds install python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses
           for p in luci-app-musegadget python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses; do
             echo "CONFIG_PACKAGE_$p=m" >> .config
           done
