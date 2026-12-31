@@ -55,8 +55,8 @@ jobs:
           ./scripts/feeds update musegadget
           ./scripts/feeds install -p musegadget luci-app-musegadget
           git clone --depth 1 --filter=blob:none --sparse -b openwrt-${{ matrix.version }} https://github.com/immortalwrt/immortalwrt.git core
-          cd core && git sparse-checkout set package/libs/ncurses && cd ..
-          mkdir -p package/libs && cp -r core/package/libs/ncurses package/libs/
+          cd core && git sparse-checkout set package/libs/ncurses package/libs/openssl package/libs/zlib package/libs/bzip2 && cd ..
+          mkdir -p package/libs && cp -r core/package/libs/ncurses core/package/libs/openssl core/package/libs/zlib core/package/libs/bzip2 package/libs/
           sed -i 's/^PKG_BUILD_DEPENDS:=bluez /PKG_BUILD_DEPENDS:=/' feeds/packages/lang/python/python3/Makefile
           ./scripts/feeds install python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses
           for p in luci-app-musegadget python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses; do
