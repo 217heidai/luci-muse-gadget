@@ -43,7 +43,7 @@ define Build/Compile
 endef
 
 define Package/luci-app-musegadget/install
-	$(INSTALL_DIR) $(1)/usr/lib/musegadget $(1)/etc/musegadget
+	$(INSTALL_DIR) $(1)/usr/lib/musegadget $(1)/etc/musegadget $(1)/usr/bin
 	cp -r $(PKG_BUILD_DIR)/muse-gadget-sdk-$(MUSE_SDK_REV)/linux/src/musegadget \
 		$(1)/usr/lib/musegadget/
 	python3 -m zipfile -e $(PKG_BUILD_DIR)/websockets.whl $(1)/usr/lib/musegadget/
