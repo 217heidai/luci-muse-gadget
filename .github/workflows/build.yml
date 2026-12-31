@@ -56,7 +56,7 @@ jobs:
           ./scripts/feeds install -p musegadget luci-app-musegadget
           git clone --depth 1 --filter=blob:none --sparse -b openwrt-${{ matrix.version }} https://github.com/immortalwrt/immortalwrt.git core
           cd core && git sparse-checkout set package/libs/ncurses && cd ..
-          cp -r core/package/libs/ncurses package/libs/
+          mkdir -p package/libs && cp -r core/package/libs/ncurses package/libs/
           ./scripts/feeds install python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses glib2
           for p in luci-app-musegadget python3 python3-cryptography python3-dbus-fast bash ca-bundle libncurses; do
             echo "CONFIG_PACKAGE_$p=m" >> .config
@@ -69,7 +69,7 @@ jobs:
           export PKG_CONFIG_SYSROOT_DIR=$(echo $PWD/staging_dir/target-*)
           export PKG_CONFIG_LIBDIR=$PKG_CONFIG_SYSROOT_DIR/usr/lib/pkgconfig
           export PKG_CONFIG_PATH=
-          ls package/libs/ncurses/; make package/libs/ncurses/compile V=s
+          make package/libs/ncurses/compile V=s
           make package/luci-app-musegadget/compile V=s
           find bin -name "luci-app-musegadget*" -ls
 
